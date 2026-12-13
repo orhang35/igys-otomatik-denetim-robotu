@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YEĞİTEK / İGYS — E-İçerik Senaryo Denetleme Robotu</title>
+  <meta name="description" content="YEĞİTEK / İGYS e-içerik senaryolarını MEB müfredatı ve uzmanlık kriterlerine göre Gemini AI ile tarayıcı üzerinde denetleyen 3D etkileşimli denetim robotu." />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Interactive 3D Space / Geometric Network Canvas -->
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <div class="ambient-glow ambient-glow--top" aria-hidden="true"></div>
+  <div class="ambient-glow ambient-glow--bottom" aria-hidden="true"></div>
+
+  <!-- Top Control Bar -->
+  <header class="topbar" id="topbar">
+    <div class="topbar__inner">
+      <!-- Brand Identity -->
+      <div class="brand">
+        <div class="brand__emblem" aria-hidden="true">
+          <svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="22,2 40,12.5 40,31.5 22,42 4,31.5 4,12.5" stroke="url(#emblemGrad)" stroke-width="2" fill="rgba(0, 210, 255, 0.08)" />
+            <polygon points="22,9 33,15.5 33,28.5 22,35 11,28.5 11,15.5" stroke="url(#emblemGrad2)" stroke-width="1.5" fill="rgba(56, 189, 248, 0.12)" />
+            <circle cx="22" cy="22" r="4.5" fill="#38bdf8" />
+            <line x1="22" y1="2" x2="22" y2="9" stroke="#38bdf8" stroke-width="1.4" opacity="0.7" />
+            <line x1="22" y1="35" x2="22" y2="42" stroke="#38bdf8" stroke-width="1.4" opacity="0.7" />
+            <defs>
+              <linearGradient id="emblemGrad" x1="4" y1="2" x2="40" y2="42" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#38bdf8" />
+                <stop offset="0.5" stop-color="#818cf8" />
+                <stop offset="1" stop-color="#22d3ee" />
+              </linearGradient>
+              <linearGradient id="emblemGrad2" x1="11" y1="9" x2="33" y2="35" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#22d3ee" />
+                <stop offset="1" stop-color="#e11d48" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="brand__text">
+          <div class="brand__eyebrow">
+            <span class="brand__pill">YEĞİTEK · İGYS</span>
+            <span class="brand__version">Gemini AI</span>
+          </div>
+          <h1 class="brand__title">E-İçerik Senaryo Denetleme Robotu</h1>
+        </div>
+      </div>
+
+      <!-- Gemini API Connection Controls -->
+      <div class="api-panel" id="api-panel">
+        <div class="api-panel__controls">
+          <div class="model-select-wrap" title="Gemini Model Seçimi">
+            <label for="model-select" class="sr-only">Gemini Modeli</label>
+            <select id="model-select" class="model-select" aria-label="Gemini Modeli">
+              <option value="gemini-3.8-flash" selected>gemini-3.8-flash</option>
+              <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+              <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+            </select>
+          </div>
+
+          <div class="api-input-wrap">
+            <svg class="api-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4" />
+            </svg>
+            <label for="api-key-input" class="sr-only">Gemini API Anahtarı</label>
+            <input
+              type="password"
+              id="api-key-input"
+              class="api-input"
+              placeholder="Gemini API Anahtarı (AIza...)"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button type="button" id="toggle-key-btn" class="icon-btn" title="Anahtarı Göster / Gizle" aria-label="API anahtarını göster veya gizle">
+              <svg id="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+            </button>
+          </div>
+
+          <button type="button" id="connect-api-btn" class="btn btn--connect">
+            <span class="btn__spinner" aria-hidden="true"></span>
+            <span class="btn__label">Bağlan</span>
+          </button>
+
+          <button type="button" id="disconnect-api-btn" class="icon-btn icon-btn--danger hidden" title="Bağlantıyı Kes ve Anahtarı Temizle" aria-label="API anahtarını temizle">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18.36 6.64a9 9 0 1 1-12.73 0" />
+              <line x1="12" y1="2" x2="12" y2="12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Live Connection Status Indicator -->
+        <div class="api-status api-status--disconnected" id="api-status" role="status" aria-live="polite">
+          <span class="api-status__dot" aria-hidden="true"></span>
+          <span class="api-status__text" id="api-status-text">Bağlı Değil</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+    <!-- Step Progress Strip -->
+    <nav class="stepper" aria-label="Denetim Adımları">
+      <div class="stepper__item is-active" data-step-indicator="1">
+        <span class="stepper__num">01</span>
+        <span class="stepper__label">Kademe</span>
+      </div>
+      <div class="stepper__line"></div>
+      <div class="stepper__item" data-step-indicator="2">
+        <span class="stepper__num">02</span>
+        <span class="stepper__label">Ders</span>
+      </div>
+      <div class="stepper__line"></div>
+      <div class="stepper__item" data-step-indicator="3">
+        <span class="stepper__num">03</span>
+        <span class="stepper__label">Uzmanlık</span>
+      </div>
+      <div class="stepper__line"></div>
+      <div class="stepper__item" data-step-indicator="4">
+        <span class="stepper__num">04</span>
+        <span class="stepper__label">Senaryo Dosyası</span>
+      </div>
+    </nav>
+
+    <div class="workspace__grid">
+      <!-- LEFT COLUMN: Step-by-Step Audit Setup -->
+      <section class="flow-column" aria-label="Denetim Yapılandırma Adımları">
+
+        <!-- STEP 1: Kademe Seçimi -->
+        <article class="glass-card tilt-surface" id="step-1-card">
+          <div class="card-header">
+            <div class="card-header__left">
+              <span class="step-badge">ADIM 01</span>
+              <div>
+                <h2 class="card-title">Kademe Seçimi</h2>
+                <p class="card-subtitle">Denetlenecek e-içerik senaryosunun hedef eğitim kademesini belirleyin.</p>
+              </div>
+            </div>
+            <span class="selection-chip hidden" id="chip-kademe"></span>
+          </div>
+
+          <div class="kademe-grid" id="kademe-grid" role="radiogroup" aria-label="Eğitim Kademesi">
+            <!-- Dynamically rendered from MEB_MUFREDAT -->
+          </div>
+        </article>
+
+        <!-- STEP 2: Ders Seçimi -->
+        <article class="glass-card tilt-surface is-locked" id="step-2-card">
+          <div class="card-header">
+            <div class="card-header__left">
+              <span class="step-badge">ADIM 02</span>
+              <div>
+                <h2 class="card-title">Ders Seçimi</h2>
+                <p class="card-subtitle" id="ders-subtitle">Önce yukarıdan eğitim kademesini seçin; MEB müfredat dersleri otomatik yüklenecektir.</p>
+              </div>
+            </div>
+            <span class="selection-chip hidden" id="chip-ders"></span>
+          </div>
+
+          <div class="ders-grid" id="ders-grid" role="radiogroup" aria-label="Ders Listesi">
+            <div class="placeholder-hint">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" />
+                <path d="M12 16v-4M12 8h.01" />
+              </svg>
+              <span>Ders listesini görmek için Adım 01'den bir kademe seçiniz.</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- STEP 3: Uzmanlık Alanı Seçimi -->
+        <article class="glass-card tilt-surface" id="step-3-card">
+          <div class="card-header">
+            <div class="card-header__left">
+              <span class="step-badge">ADIM 03</span>
+              <div>
+                <h2 class="card-title">Denetleme Alanı (Uzmanlık Rolü)</h2>
+                <p class="card-subtitle">Senaryonun hangi İGYS uzmanlık perspektifi ve kriter setiyle inceleneceğini seçin.</p>
+              </div>
+            </div>
+            <span class="selection-chip hidden" id="chip-uzman"></span>
+          </div>
+
+          <div class="uzman-grid" id="uzman-grid" role="radiogroup" aria-label="Uzmanlık Rolü">
+            <!-- Dynamically rendered from IGYS_KRITERLER -->
+          </div>
+
+          <!-- Active Criteria Preview Drawer -->
+          <div class="criteria-drawer hidden" id="criteria-drawer">
+            <button type="button" class="criteria-drawer__toggle" id="criteria-toggle-btn" aria-expanded="false">
+              <span class="criteria-drawer__toggle-left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M9 11l3 3L22 4" />
+                  <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+                </svg>
+                <span id="criteria-toggle-title">Aktif Denetim Kriterlerini Görüntüle</span>
+              </span>
+              <span class="criteria-drawer__meta">
+                <span class="criteria-count-pill" id="criteria-count-pill">0 Kriter</span>
+                <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <polyline points="6 9 12 15 18 9" />
+                </svg>
+              </span>
+            </button>
+            <div class="criteria-drawer__body hidden" id="criteria-list-body">
+              <ul class="criteria-list" id="criteria-list"></ul>
+              <p class="criteria-edit-note">
+                İpucu: Kendi resmi kriter maddelerinizi proje klasöründeki <code>kriterler.js</code> dosyasından kolayca düzenleyebilirsiniz.
+              </p>
+            </div>
+          </div>
+        </article>
+
+        <!-- STEP 4: Dosya Yükleme Alanı -->
+        <article class="glass-card tilt-surface" id="step-4-card">
+          <div class="card-header">
+            <div class="card-header__left">
+              <span class="step-badge">ADIM 04</span>
+              <div>
+                <h2 class="card-title">Senaryo Dosyası Yükleme</h2>
+                <p class="card-subtitle">Yalnızca <strong>.PDF</strong> ve <strong>.DOCX</strong> (Word) formatındaki senaryolar tarayıcınızda yerel olarak çözümlenir.</p>
+              </div>
+            </div>
+            <span class="selection-chip hidden" id="chip-dosya"></span>
+          </div>
+
+          <!-- Drag & Drop Zone -->
+          <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="PDF veya Word DOCX senaryo dosyası yükle">
+            <input type="file" id="file-input" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden />
+            <div class="dropzone__visual" aria-hidden="true">
+              <div class="dropzone__orbit"></div>
+              <svg class="dropzone__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+            </div>
+            <p class="dropzone__title">Senaryo dosyasını buraya sürükleyip bırakın</p>
+            <p class="dropzone__desc">veya bilgisayarınızdan seçmek için <span class="dropzone__link">tıklayın</span></p>
+            <div class="dropzone__formats">
+              <span class="format-badge format-badge--pdf">PDF (.pdf)</span>
+              <span class="format-badge format-badge--docx">Word (.docx)</span>
+            </div>
+          </div>
+
+          <!-- Parsing Progress -->
+          <div class="parse-loader hidden" id="parse-loader">
+            <div class="parse-loader__bar">
+              <div class="parse-loader__fill" id="parse-loader-fill"></div>
+            </div>
+            <span class="parse-loader__text" id="parse-loader-text">Belge metni çıkarılıyor...</span>
+          </div>
+
+          <!-- Loaded File Info -->
+          <div class="file-card hidden" id="file-card">
+            <div class="file-card__top">
+              <div class="file-card__badge" id="file-type-badge">PDF</div>
+              <div class="file-card__info">
+                <div class="file-card__name" id="file-name">senaryo.pdf</div>
+                <div class="file-card__stats" id="file-stats">0 sayfa · 0 kelime · 0 KB</div>
+              </div>
+              <button type="button" id="remove-file-btn" class="icon-btn icon-btn--danger" title="Dosyayı Kaldır" aria-label="Yüklenen dosyayı kaldır">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="3 6 5 6 21 6" />
+                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                </svg>
+              </button>
+            </div>
+
+            <div class="file-card__preview-bar">
+              <button type="button" id="toggle-preview-btn" class="text-link-btn">
+                Çıkarılan Metin Önizlemesini Göster
+              </button>
+              <span class="privacy-note">Yerel işlendi · Sunucuya yüklenmedi</span>
+            </div>
+
+            <pre class="file-card__preview hidden" id="file-text-preview"></pre>
+          </div>
+        </article>
+
+        <!-- Action / Evaluate Bar -->
+        <div class="action-bar glass-card">
+          <div class="alert-banner alert-banner--error hidden" id="evaluate-warning" role="alert">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+              <line x1="12" y1="9" x2="12" y2="13" />
+              <line x1="12" y1="17" x2="12.01" y2="17" />
+            </svg>
+            <span id="evaluate-warning-text"></span>
+          </div>
+
+          <div class="action-bar__buttons">
+            <button type="button" id="reset-all-btn" class="btn btn--ghost">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <polyline points="1 4 1 10 7 10" />
+                <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
+              </svg>
+              <span>Temizle</span>
+            </button>
+
+            <button type="button" id="evaluate-btn" class="btn btn--primary btn--evaluate">
+              <span class="btn__glow" aria-hidden="true"></span>
+              <span class="btn__spinner" aria-hidden="true"></span>
+              <svg class="btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+              </svg>
+              <span class="btn__label">Senaryoyu Değerlendir</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: 3D Revisions & Results Panel -->
+      <aside class="results-column" aria-label="Revizeler ve Değerlendirme Sonuçları">
+        <div class="results-panel glass-card" id="results-panel">
+          <!-- Panel Header -->
+          <div class="results-panel__header">
+            <div class="results-panel__title-group">
+              <span class="step-badge step-badge--accent">3D DENETİM RAPORU</span>
+              <h2 class="card-title">Revizeler Paneli</h2>
+            </div>
+
+            <!-- Export Actions (Visible when results exist) -->
+            <div class="export-toolbar hidden" id="export-toolbar">
+              <button type="button" id="copy-report-btn" class="btn btn--sm btn--outline" title="Revize Raporunu Panoya Kopyala">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                </svg>
+                <span>Revize Raporunu Kopyala</span>
+              </button>
+              <button type="button" id="download-word-btn" class="btn btn--sm btn--outline" title="Word Belgesi (.doc) Olarak İndir">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <polyline points="14 2 14 8 20 8" />
+                  <path d="M12 18v-6" />
+                  <path d="M9 15l3 3 3-3" />
+                </svg>
+                <span>Word (.doc)</span>
+              </button>
+              <button type="button" id="download-txt-btn" class="btn btn--sm btn--outline" title="Düz Metin (.txt) Olarak İndir">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" y1="15" x2="12" y2="3" />
+                </svg>
+                <span>Metin (.txt)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- STATE 1: Standby / Summary Readiness -->
+          <div class="results-state results-state--empty" id="state-empty">
+            <div class="holo-core" aria-hidden="true">
+              <div class="holo-ring holo-ring--1"></div>
+              <div class="holo-ring holo-ring--2"></div>
+              <div class="holo-ring holo-ring--3"></div>
+              <div class="holo-center">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M12 2L2 7l10 5 10-5-10-5z" />
+                  <path d="M2 17l10 5 10-5" />
+                  <path d="M2 12l10 5 10-5" />
+                </svg>
+              </div>
+            </div>
+            <h3 class="empty-title">Denetim Motoru Hazır Bekliyor</h3>
+            <p class="empty-desc">
+              Sol paneldeki adımları tamamlayıp Gemini API bağlantınızı doğruladıktan sonra senaryo denetimini başlatabilirsiniz.
+            </p>
+
+            <!-- Live Audit Checklist -->
+            <div class="readiness-list" id="readiness-list">
+              <div class="readiness-item" id="ready-api">
+                <span class="readiness-dot"></span>
+                <span class="readiness-label">Gemini API Bağlantısı</span>
+                <span class="readiness-val">Bekleniyor</span>
+              </div>
+              <div class="readiness-item" id="ready-kademe">
+                <span class="readiness-dot"></span>
+                <span class="readiness-label">Eğitim Kademesi</span>
+                <span class="readiness-val">Seçilmedi</span>
+              </div>
+              <div class="readiness-item" id="ready-ders">
+                <span class="readiness-dot"></span>
+                <span class="readiness-label">MEB Müfredat Dersi</span>
+                <span class="readiness-val">Seçilmedi</span>
+              </div>
+              <div class="readiness-item" id="ready-uzman">
+                <span class="readiness-dot"></span>
+                <span class="readiness-label">Uzmanlık Rolü</span>
+                <span class="readiness-val">Seçilmedi</span>
+              </div>
+              <div class="readiness-item" id="ready-dosya">
+                <span class="readiness-dot"></span>
+                <span class="readiness-label">Senaryo Dosyası</span>
+                <span class="readiness-val">Yüklenmedi</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- STATE 2: Analyzing Loader -->
+          <div class="results-state results-state--loading hidden" id="state-loading">
+            <div class="scanner-cube" aria-hidden="true">
+              <div class="scanner-ring"></div>
+              <div class="scanner-ring scanner-ring--inner"></div>
+              <div class="scanner-beam"></div>
+            </div>
+            <h3 class="loading-title">İGYS Yapay Zeka Denetimi Sürüyor</h3>
+            <p class="loading-step" id="loading-step-text">Senaryo metni uzmanlık kriterleriyle karşılaştırılıyor...</p>
+            <div class="loading-meta" id="loading-meta-tags"></div>
+          </div>
+
+          <!-- STATE 3: Results Display -->
+          <div class="results-state results-state--output hidden" id="state-output">
+            <!-- Audit Metadata Strip -->
+            <div class="report-meta" id="report-meta"></div>
+
+            <!-- Pass State: UYGUNDUR -->
+            <div class="approved-card tilt-surface hidden" id="approved-view">
+              <div class="approved-card__aura" aria-hidden="true"></div>
+              <div class="approved-card__shield">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  <polyline points="9 12 11 14 15 10" />
+                </svg>
+              </div>
+              <div class="approved-card__badge">ONAYLANDI</div>
+              <h3 class="approved-card__heading">UYGUNDUR</h3>
+              <p class="approved-card__text" id="approved-summary-text">
+                Senaryo seçilen uzmanlık alanına ait tüm İGYS denetim kriterlerine göre incelenmiş olup herhangi bir hata veya eksiklik tespit edilmemiştir.
+              </p>
+            </div>
+
+            <!-- Revisions List View -->
+            <div class="revisions-view hidden" id="revisions-view">
+              <div class="revisions-summary-bar" id="revisions-summary-bar">
+                <div class="revisions-count">
+                  <span class="revisions-count__num" id="revisions-count-num">0</span>
+                  <span class="revisions-count__label">Revize Maddesi Tespit Edildi</span>
+                </div>
+                <span class="revisions-tag">REVİZE GEREKLİ</span>
+              </div>
+
+              <div class="revisions-list" id="revisions-list">
+                <!-- 3D Revision Cards rendered here -->
+              </div>
+            </div>
+
+            <!-- Raw AI Output Collapsible (Transparency) -->
+            <div class="raw-output-box">
+              <button type="button" class="text-link-btn" id="toggle-raw-btn">Ham Yapay Zeka Yanıtını Göster</button>
+              <pre class="raw-output-pre hidden" id="raw-output-pre"></pre>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer__inner">
+      <span>YEĞİTEK / İGYS E-İçerik Senaryo Denetleme Robotu · Tamamen İstemci Taraflı (Client-Side) Çalışır</span>
+      <span>API anahtarınız yalnızca kendi tarayıcınızda (localStorage) saklanır ve doğrudan Google Gemini API ile iletişim kurar.</span>
+    </div>
+  </footer>
+
+  <!-- Toast Notification Stack -->
+  <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Document Parsing Libraries (CDN — PDF.js + Mammoth.js) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+
+  <!-- App Data & Logic -->
+  <script src="kriterler.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
