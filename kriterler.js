@@ -700,6 +700,42 @@ const BOLUM_8_BILISIM = [
 ];
 
 // ============================================================================
+// SONER ÖZEL — WORD BELGESİ REHBERLİK KRİTERLERİ (Saha Öğretmen Modülü)
+// ============================================================================
+const SONER_WORD_KRITERLERI = [
+  {
+    kod: "WRD-01",
+    bolum: "Word · Rehberlik Kriterleri",
+    baslik: "Yaş ve Sınıf Seviyesine Uygunluk",
+    aciklama: "İçerik ilgili yaş ve sınıf seviyesine uygun olmalıdır."
+  },
+  {
+    kod: "WRD-02",
+    bolum: "Word · Rehberlik Kriterleri",
+    baslik: "Farklı Öğrenme Stratejileri, Stilleri ve Bireysel Hız",
+    aciklama: "İçerik öğrencilerin farklı öğrenme stratejileri, stilleri ve bireysel hızlarına imkân tanımalıdır."
+  },
+  {
+    kod: "WRD-03",
+    bolum: "Word · Rehberlik Kriterleri",
+    baslik: "Etkileşimli İçeriklerde Uygun Geri Bildirim",
+    aciklama: "Etkileşimli içeriklerde e-içeriğin türüne, konusuna ve öğrenenin özelliklerine uygun geri bildirimlere yer verilmelidir."
+  },
+  {
+    kod: "WRD-04",
+    bolum: "Word · Rehberlik Kriterleri",
+    baslik: "Öğrenmeyi Destekleyici Görsel Unsurlar",
+    aciklama: "İçerikte öğrenmeyi destekleyici ve anlamayı kolaylaştıracak görsel unsurlara yer verilmelidir."
+  },
+  {
+    kod: "WRD-05",
+    bolum: "Word · Rehberlik Kriterleri",
+    baslik: "Etkili Bilişsel Yük Dengesi",
+    aciklama: "E-içerikler bilişsel yük dengesi açısından etkili bir öğretim sağlayacak nitelikte tasarlanmalıdır."
+  }
+];
+
+// ============================================================================
 // UZMANLIK ALANLARI VE KRİTER EŞLEŞMELERİ
 // ============================================================================
 window.IGYS_KRITERLER = {
@@ -781,5 +817,30 @@ window.IGYS_KRITERLER = {
       ...BOLUM_7_GORSEL,
       ...BOLUM_8_BILISIM
     ]
+  },
+
+  soner_igys_word: {
+    id: "soner_igys_word",
+    ad: "Soner (İGYS + Word)",
+    kisaAd: "Soner (İGYS+Word)",
+    ikon: "heart-handshake",
+    renk: "#14b8a6",
+    ozet: "İGYS Bölüm 1 + Bölüm 3 + Bölüm 4 ve Word belgesindeki 5 özel rehberlik kriteri.",
+    kriterler: [
+      ...BOLUM_1_MEVZUAT,
+      ...BOLUM_3_PROGRAM_AMAC,
+      ...BOLUM_4_BUTUNLESIK_YAPI,
+      ...SONER_WORD_KRITERLERI
+    ]
+  },
+
+  soner_word: {
+    id: "soner_word",
+    ad: "Soner (Word)",
+    kisaAd: "Soner (Word)",
+    ikon: "clipboard-check",
+    renk: "#e879f9",
+    ozet: "Yalnızca Word belgesinde verilen 5 rehberlik kriteri ile odaklı denetim.",
+    kriterler: [...SONER_WORD_KRITERLERI]
   }
 };
